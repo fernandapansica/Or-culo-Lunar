@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Oráculo Lunar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin:0;
+  min-height:100vh;
+  background: radial-gradient(circle at top, #1b1f4b, #000);
+  color:#eee;
+  font-family: Georgia, serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.container {
+  max-width:700px;
+  padding:2rem;
+  text-align:center;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:20px;
+  backdrop-filter: blur(6px);
+}
+
+h1 { font-size:2.2rem }
+h2 { margin:0.5rem 0 }
+
+.tip {
+  margin-top:1rem;
+  font-style:italic;
+  color:#cbbcff;
+}
+
+#music {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  font-size:22px;
+  cursor:pointer;
+  background:rgba(255,255,255,0.1);
+  border-radius:50%;
+  width:50px;
+  height:50px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="box">
+  Consultando o céu...
+</div>
+
+<div id="music">🔊</div>
+
+<audio id="bg" loop>
+  <source src="SUA_MUSICA_AQUI.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const analysis = {
+ "Lua Nova": {
+   text: "Tempo de semear intenções, entrar no silêncio fértil e plantar desejos.",
+   tip: "Escreva o que quer invocar. Não conte a ninguém."
+ },
+ "Lua Crescente": {
+   text: "Fase de movimento, ajustes e pequenas ações conscientes.",
+   tip: "Dê um passo, mesmo imperfeito."
+ },
+ "Lua Cheia": {
+   text: "Clímax emocional, revelações e excesso de sensibilidade.",
+   tip: "Observe antes de reagir."
+ },
+ "Lua Minguante": {
+   text: "Período de recolhimento, limpeza e encerramento de ciclos.",
+   tip: "Desapegue do que pesa."
+ }
+};
+
+(async () => {
+ const now = Math.floor(Date.now()/1000);
+ const res = await fetch("https://api.farmsense.net/v1/moonphases/?d=" + now);
+ const data = await res.json();
+ const moon = data[0];
+
+ const signs = ["Áries","Touro","Gêmeos","Câncer","Leão","Virgem",
+ "Libra","Escorpião","Sagitário","Capricórnio","Aquário","Peixes"];
+
+ const sign = signs[Math.floor((moon.Age/29.53)*12)];
+ const info = analysis[moon.MoonPhase] || {text:"A Lua transita.", tip:"Observe."};
+
+ document.getElementById("box").innerHTML = `
+   <h1>🌙 Oráculo Lunar</h1>
+   <h2>${moon.MoonPhase}</h2>
+   <p><strong>Signo lunar:</strong> ${sign}</p>
+   <p><strong>Idade da Lua:</strong> ${moon.Age} dias</p>
+   <p>${info.text}</p>
+   <p class="tip">✨ ${info.tip}</p>
+ `;
+})();
+</script>
+
+<script>
+const music = document.getElementById("bg");
+const btn = document.getElementById("music");
+let playing = false;
+
+btn.onclick = () => {
+ if(!playing){ music.play(); btn.innerHTML="🎵"; }
+ else { music.pause(); btn.innerHTML="🔊"; }
+ playing = !playing;
+};
+</script>
+
+</body>
+</html>
